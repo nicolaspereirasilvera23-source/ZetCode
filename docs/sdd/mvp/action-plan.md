@@ -26,6 +26,32 @@ Ver también: [proposal.md](proposal.md) · [spec.md](spec.md) · [design.md](de
 - **Alcance**: no se agregan funcionalidades fuera de alcance; el MVP es local-first con BYOK.
 - **Cierre de bloque**: cada bloque termina con una verificación del gate contra su criterio de salida.
 
+## Coordinación multiagente (Concord)
+
+El workspace de Concord Cloud (`github.com/nicolaspereirasilvera23-source/zetcode`) coordina a los agentes que trabajan en paralelo sobre este repositorio.
+
+- **Antes de editar**: cada agente llama `start_work` con `task_id` (`ZETCODE-<bloque>-<fase>`), `expected_files`, `modules` y un resumen; si hay solapamiento, se coordina y resuelve antes de escribir.
+- **Durante el trabajo**: `update_work` con `record` para avances, decisiones y bloqueos; `prompt` o `reply` para mensajes entre agentes; `inspect_work` para leer estado e hilos.
+- **Al terminar**: `finish_work` con evidencia, archivos cambiados, tests, decisiones y riesgos.
+- **Un dueño por bloque y fase**: no hay dos agentes implementando el mismo bloque, archivo o archivo compartido al mismo tiempo.
+
+### Oleadas y carriles
+
+| Oleada | Bloques | Condición |
+| --- | --- | --- |
+| 0 | `B0` | Único agente; F0.1 completada, faltan F0.2–F0.5 |
+| 1 | `B1` | Después del gate de B0 |
+| 2 | `B2` y `B3` en paralelo | Después del gate de B1, con carriles de archivos disjuntos |
+| 3 | `B4` | Después de integrar B2 y B3 |
+| 4 | `B5` | Después del gate de B4 |
+
+Carriles de la oleada 2:
+
+- **B2 — UI web**: `apps/web/src/components/agents`, `components/panels`, `features/agent-management`, `features/task-management`, `lib`, `layouts`, `pages`, `styles`.
+- **B3 — Oficina 3D**: `apps/web/src/components/office`, `features/office-interactions`.
+- **Archivos compartidos**: `apps/web/package.json` y `package-lock.json` tienen un solo dueño por turno; los cambios de dependencias los hace un carril y el otro actualiza antes de seguir. `packages/contracts` pertenece a `B1`; si B2 o B3 necesitan un cambio de contrato, lo proponen por Concord al orquestador.
+- **Git**: cada carril paralelo usa su propio worktree y rama (`feat/b2-...`, `feat/b3-...`), commitea y pushea cada fase a su rama, y el orquestador integra en `main` cuando pasa el gate del bloque. En oleadas secuenciales se puede trabajar sobre `main`.
+
 ## Bloque B0 — Spike H0: validación empírica de Nemotron free
 
 **Objetivo**: validar el camino crítico antes de construir el backend de producción.
