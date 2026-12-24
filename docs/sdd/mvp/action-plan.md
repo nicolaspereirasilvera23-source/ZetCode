@@ -28,6 +28,8 @@ Ver también: [proposal.md](proposal.md) · [spec.md](spec.md) · [design.md](de
 
 ## Coordinación multiagente (Concord)
 
+Esta sección aplica a los **agentes de desarrollo** que trabajan sobre el repositorio de ZetCode. No confundir con la coordinación nativa entre Zetitos dentro del producto, diseñada como bloque post-MVP B6 en [../post-mvp/coordination.md](../post-mvp/coordination.md).
+
 El workspace de Concord Cloud (`github.com/nicolaspereirasilvera23-source/zetcode`) coordina a los agentes que trabajan en paralelo sobre este repositorio.
 
 - **Antes de editar**: cada agente llama `start_work` con `task_id` (`ZETCODE-<bloque>-<fase>`), `expected_files`, `modules` y un resumen; si hay solapamiento, se coordina y resuelve antes de escribir.
@@ -159,5 +161,19 @@ Carriles de la oleada 2:
 **Gate de salida**: todos los criterios de aceptación cumplidos o excepciones documentadas y aceptadas.
 
 ## Después del MVP
+
+### Bloque B6 — Coordinación nativa de Zetitos (H6)
+
+Un tablero local por proyecto, estilo Concord pero acotado a Zetitos: presencia derivada, claims de alcance sobre archivos, notas tipadas, mensajes con bandeja y resumen de coordinación inyectado en el contexto del agente. Sin cloud, GitHub, agentes externos ni asignación automática de tareas. Diseño completo, límites y decisiones abiertas en [../post-mvp/coordination.md](../post-mvp/coordination.md).
+
+- **F6.1 — Dominio y persistencia**: módulo `coordination`, SQLite, presencia derivada, claims y liberación al terminar la tarea, detección de solapamientos.
+- **F6.2 — Tools y contexto**: `coord_status`, `coord_claim`, `coord_note`, `coord_message`; resumen acotado por turno; entrega de mensajes en límites seguros; advertencias en escrituras.
+- **F6.3 — Contratos, eventos y API**: REST + SSE + tipos TS para el tablero.
+- **F6.4 — UI**: panel Tablero e indicadores en la oficina.
+- **F6.5 — Validación**: dos Zetitos en paralelo sobre el mismo proyecto coordinan alcance y mensajes; reinicio y persistencia verificados.
+
+**Gate de salida**: dos Zetitos en paralelo coordinan alcance y mensajes vía el tablero sin editar a ciegas el mismo archivo, con evidencia de entrega, liberación y persistencia.
+
+### Otros ítems post-MVP
 
 Hosted/auth/billing, adapters PostgreSQL/Redis, MCP, subagentes, gamification, proveedores nativos no OpenAI y el resto de los ítems fuera de alcance siguen fuera del MVP hasta ser validados. Ver [proposal.md](proposal.md) y [spec.md](spec.md).

@@ -71,6 +71,7 @@ Requiere una API key gratuita de OpenRouter. La disponibilidad y los límites de
 - Hosted/SaaS, auth, multi-usuario, billing y planes.
 - Postgres/Redis en runtime desktop (quedan puertos y adapters diseñados para hosted).
 - MCP, subagentes, concurrencia intra-agente, múltiples tareas simultáneas por agente.
+- Coordinación nativa entre Zetitos (tablero compartido, claims de alcance, notas y mensajes): diseñada como bloque post-MVP B6 en [../post-mvp/coordination.md](../post-mvp/coordination.md); en el MVP la visibilidad entre agentes se limita a la oficina y a sus propias tareas.
 - Adapters nativos de proveedores no OpenAI-compatibles (Anthropic directo, etc.).
 - Gamificación, skins, decoración, arte final, sonido.
 - Allowlist persistente de comandos aprobados.

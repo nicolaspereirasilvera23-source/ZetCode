@@ -53,8 +53,9 @@ Los microservicios quedan para más adelante. La prioridad es validar el MVP con
 | `tasks` | Tareas, cola FIFO, ciclo de vida e historial. |
 | `office` | Proyección de estado visual: asignación de espacio por actividad y estado de animación. |
 | `realtime` | Publicación/suscripción de eventos y stream hacia la UI. |
+| `coordination` | (Post-MVP) Tablero local por proyecto: presencia, claims de alcance, notas y mensajes entre Zetitos. Ver [docs/sdd/post-mvp/coordination.md](sdd/post-mvp/coordination.md). |
 
-`billing` y `gamification` son módulos futuros y quedan fuera del MVP.
+`billing`, `coordination` (post-MVP) y `gamification` son módulos futuros y quedan fuera del MVP.
 
 Esta división es una propuesta inicial de organización, no una afirmación de que todos los módulos estén implementados.
 
