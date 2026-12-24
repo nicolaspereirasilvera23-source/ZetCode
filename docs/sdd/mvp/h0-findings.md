@@ -48,5 +48,42 @@ Registro incremental de la evidencia del bloque **B0**. Cada fase agrega lo obse
 
 ### Pendiente para continuar
 
-- F0.2, F0.3 y F0.4 requieren una `OPENROUTER_API_KEY` gratuita de OpenRouter en el entorno. En esta sesión no hay ninguna configurada, por lo que el round-trip real del gate de B0 queda pendiente.
-- Próximo paso al contar con la key: ejecutar F0.2 (streaming y formato de `usage`/razonamiento) y F0.3 (tool calling de `read_file` y `shell`).
+- Las llamadas reales de F0.2, F0.3 y F0.4 requieren una `OPENROUTER_API_KEY` gratuita de OpenRouter en el entorno. En esta sesión no hay ninguna configurada, por lo que la verificación en vivo del gate de B0 queda pendiente.
+- Próximo paso al contar con la key: ejecutar llamadas en vivo de F0.2 (streaming, `usage` y razonamiento en las 4 variantes Nemotron free) y avanzar con F0.3 (tool calling de `read_file` y `shell`).
+
+## F0.2 — Streaming y uso
+
+**Fecha:** 2026-12-24 (local).
+
+### Implementación
+
+- `backend/internal/spike/stream.go`: `ChatStream` hace `POST {base}/chat/completions` con `stream:true` y `Accept: text/event-stream`.
+- `ChatRequest` suma `stream` y `stream_options` opcionales; `Chat` rechaza requests con `stream:true` para evitar mezclar caminos.
+- Parser SSE: ignora comentarios (`: OPENROUTER PROCESSING`), acepta `data:` con o sin espacio, une campos `data:` multilínea y reconoce `[DONE]`.
+- Agregado de deltas: `content`, `reasoning`/`reasoning_content`, `reasoning_details` (solo presencia), `finish_reason`, `native_finish_reason`, `usage` (incluye `prompt_tokens_details`, `completion_tokens_details`, `cost` e `is_byok` si vienen).
+- Errores: HTTP no-2xx devuelve `*APIError` redactado; un chunk `200` con `error` top-level devuelve `*StreamError` redactado; un error del callback aborta el stream.
+- `StreamResult` expone `Content`, `Reasoning`, `UsageSeen`, `ReasoningDetailsSeen`, `Chunks`, `Done` y `FinishReason` para registrar evidencia empírica.
+- `backend/cmd/h0-spike/main.go`: el smoke usa streaming por defecto; flags `-stream=false`, `-include-usage`, `-model` y `-prompt`; imprime deltas, razonamiento, uso, cantidad de chunks y si llegó `[DONE]`.
+- `backend/README.md`: documentados los flags del smoke.
+
+### Evidencia local
+
+- `gofmt -l .`: sin archivos pendientes.
+- `go vet ./...`: OK.
+- `go test -count=1 ./...`: OK — 18 tests (9 de F0.1 + 9 de F0.2).
+- Tests F0.2: deltas de contenido y razonamiento, chunk final de `usage` con detalles y costo, `stream_options` omitido por defecto y enviado si se pide, SSE con comentarios, `data:` multilínea y CRLF, 429 con key redactada, error mid-stream con key redactada, aborto por callback, stream vacío, JSON inválido y rechazo de `Stream:true` en `Chat`.
+- `go build ./...`: OK. Sin `OPENROUTER_API_KEY`, el smoke sale con código 1 y el mensaje de key requerida.
+
+### Observaciones de la documentación oficial de OpenRouter
+
+Consultada el 2026-12-24:
+
+- En Chat Completions, el stream termina con un chunk final antes de `[DONE]` que trae `usage` una sola vez y repite `finish_reason`/`native_finish_reason` en una choice con delta sin contenido. La documentación indica que el uso se devuelve una vez al hacer streaming; el código soporta `stream_options.include_usage` de forma opcional para comprobarlo en vivo.
+- OpenRouter puede enviar comentarios SSE (`: OPENROUTER PROCESSING`); el parser los ignora.
+- Un error después de comprometer la respuesta llega como chunk con `error` top-level, `choices[0].finish_reason: "error"` y HTTP 200; el parser lo convierte en `*StreamError` redactado.
+- La documentación muestra `message.reasoning` y `message.reasoning_details` en respuestas no-streaming; el parser de streaming acumula `delta.reasoning` o `delta.reasoning_content` y marca si aparecieron `reasoning_details`. El comportamiento real de cada variante Nemotron free queda por verificar en vivo.
+
+### Pendiente de verificación en vivo
+
+- No hay `OPENROUTER_API_KEY` en el entorno; no se pudieron ejecutar llamadas reales para confirmar el formato exacto de deltas, razonamiento, `usage` y `stream_options` en las 4 variantes `:free`.
+- Al contar con la key, ejecutar el smoke con cada modelo y registrar los valores observados en este documento antes de cerrar F0.2/F0.3.

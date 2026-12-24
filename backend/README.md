@@ -35,4 +35,11 @@ go test ./...
 OPENROUTER_API_KEY="<tu-key>" go run ./cmd/h0-spike
 ```
 
+El smoke usa streaming por defecto. Flags útiles:
+
+- `-stream=false`: usa el camino no-streaming de F0.1.
+- `-include-usage`: envía `stream_options.include_usage=true` para comparar el comportamiento de OpenRouter.
+- `-model <id>`: pisa `OPENROUTER_MODEL` para probar otra variante Nemotron free.
+- `-prompt <texto>`: cambia el prompt del smoke.
+
 La API key se lee solo de variables de entorno. `Config` y los errores redactan la clave con `[REDACTED]`.
