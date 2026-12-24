@@ -39,11 +39,12 @@ Registro incremental de la evidencia del bloque **B0**. Cada fase agrega lo obse
 - `go build ./...`: OK.
 - Sin `OPENROUTER_API_KEY`, el binario compilado sale con código 1 y mensaje `OPENROUTER_API_KEY is required...` sin imprimir secretos.
 
-### Limitación observada del entorno Windows
+### Nota Windows: bloqueo transitorio de Application Control
 
-- En este equipo, Application Control de Windows bloqueó los ejecutables temporales lanzados por `go run` y `go test` en `%TEMP%` (`Una directiva de Control de aplicaciones bloqueó este archivo`).
-- `go test` funcionó fijando `GOTMPDIR` a un directorio permitido. Para ejecutar el smoke se compiló con `go build -o bin/h0-spike.exe ./cmd/h0-spike` y se ejecutó el binario desde el repo (`bin/` queda ignorado por git).
-- No es un defecto del código del spike; tenerlo presente para scripts de desarrollo/CI en Windows.
+- Durante los primeros intentos, Windows bloqueó los ejecutables temporales de `go run` y `go test` en `%TEMP%` (`Una directiva de Control de aplicaciones bloqueó este archivo`; eventos CodeIntegrity 3033/3077).
+- La política de Smart App Control sigue activa (`VerifiedAndReputablePolicyState=1`); no se desactivó ni se cambió configuración de seguridad.
+- Al reintentar, `go test -count=3 ./...` y `go run ./cmd/h0-spike` (sin `GOTMPDIR`) volvieron a funcionar, también con un módulo Go nuevo de prueba. No se registraron eventos CodeIntegrity nuevos.
+- No se determinó una causa raíz reproducible; no es un defecto del código del spike. Si el bloqueo reaparece, alternativa local: compilar con `go build -o bin/h0-spike.exe ./cmd/h0-spike` o fijar `GOTMPDIR` a un directorio del perfil fuera de `%TEMP%` (por ejemplo `%LOCALAPPDATA%\go-tmp`).
 
 ### Pendiente para continuar
 
