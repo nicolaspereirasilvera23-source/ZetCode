@@ -49,7 +49,7 @@ Registro incremental de la evidencia del bloque **B0**. Cada fase agrega lo obse
 ### Pendiente para continuar
 
 - Las llamadas reales de F0.2, F0.3 y F0.4 requieren una `OPENROUTER_API_KEY` gratuita de OpenRouter en el entorno. En esta sesión no hay ninguna configurada, por lo que la verificación en vivo del gate de B0 queda pendiente.
-- Próximo paso al contar con la key: ejecutar llamadas en vivo de F0.2 (streaming, `usage` y razonamiento en las 4 variantes Nemotron free) y avanzar con F0.3 (tool calling de `read_file` y `shell`).
+- Próximo paso al contar con la key: ejecutar llamadas en vivo de F0.2 (streaming, `usage` y razonamiento en las 4 variantes Nemotron free) y de F0.3 (tool calling de `read_file` y `shell`), ambas implementadas offline; luego avanzar con F0.4.
 
 ## F0.2 — Streaming y uso
 
@@ -87,3 +87,36 @@ Consultada el 2026-12-24:
 
 - No hay `OPENROUTER_API_KEY` en el entorno; no se pudieron ejecutar llamadas reales para confirmar el formato exacto de deltas, razonamiento, `usage` y `stream_options` en las 4 variantes `:free`.
 - Al contar con la key, ejecutar el smoke con cada modelo y registrar los valores observados en este documento antes de cerrar F0.2/F0.3.
+
+## F0.3 — Tool calling (offline)
+
+**Fecha:** 2026-12-24 (local).
+
+### Implementación
+
+- `backend/internal/spike/tools.go`: esquemas OpenAI-compatible para `read_file` (`path` string requerido) y `shell` (`command` requerido, `timeout_seconds` opcional entre 1 y 600), ambos con `type: "function"` y `additionalProperties: false`; `SpikeTools()` devuelve ambas definiciones.
+- Validación estricta de argumentos: `ParseReadFileArgs` y `ParseShellArgs` exigen un objeto JSON, rechazan campos desconocidos, tipos incorrectos, campos requeridos vacíos, `null`, timeouts fuera de rango y datos extra al final; `ValidateToolCall` comprueba `id`, `type: "function"`, nombre de tool conocido y argumentos contra su esquema.
+- `Message` suma `tool_calls`, `tool_call_id` y `name`; `ChatRequest` suma `tools` y `tool_choice`; `StreamDelta` suma `tool_calls`; `StreamResult` expone `ToolCalls` y `ToolCallsSeen`.
+- `ChatStream` ensambla fragmentos de tool calls por `index` (id, type, name, arguments), preserva el orden de primera aparición y no duplica el nombre si el proveedor lo repite en cada delta; el nombre se concatena cuando llega fragmentado.
+- Helpers `AssistantToolCallsMessage` y `ToolResultMessage` arman el turno del assistant con tool calls y el mensaje `role: "tool"` con `tool_call_id`.
+- `backend/cmd/h0-spike/main.go`: flag `-tools` agrega los esquemas y `tool_choice: "auto"`; imprime `tool_calls` con id, type, name, arguments y el resultado de `ValidateToolCall` tanto en streaming como en no-streaming.
+
+### Evidencia local
+
+- `gofmt -l .`: sin archivos pendientes.
+- `go vet ./...`: OK.
+- `go test -count=1 ./...`: OK — 26 tests de nivel superior con 34 subtests (60 casos), incluidos 8 tests nuevos de F0.3.
+- Tests F0.3: esquemas y propiedades; validación de argumentos válidos e inválidos de `read_file` y `shell` (requeridos, tipos, desconocidos, rango, JSON malformado, datos extra); `ValidateToolCall`; request no-streaming con `tools`/`tool_choice` y parseo de `message.tool_calls`; serialización de assistant `tool_calls` y de mensaje `role: "tool"` con `tool_call_id`; ensamblado de tool calls en streaming con índices intercalados y nombre fragmentado; nombre repetido sin duplicar.
+- `go build ./...`: OK.
+
+### Observaciones de la documentación oficial de OpenRouter
+
+Consultada el 2026-12-24:
+
+- Las tools se envían como `tools: [{type: "function", function: {name, description, parameters}}]` con `tool_choice` estándar; una respuesta con tool calls usa `finish_reason: "tool_calls"` y `message.tool_calls`.
+- El resultado de cada tool se devuelve en un mensaje `role: "tool"` con `tool_call_id` y `content`, y luego se vuelve a llamar al modelo.
+- En streaming, los tool calls llegan en fragmentos `delta.tool_calls[]` con `index`; `id`/`type`/`name` suelen venir en el primer fragmento y los `arguments` en fragmentos sucesivos. El código ensambla por `index`.
+
+### Pendiente de verificación en vivo
+
+- Confirmar en las 4 variantes Nemotron `:free` el formato real de `tool_calls` (streaming y no-streaming), la validez del JSON de argumentos, la cantidad de tool calls por turno y la fidelidad de los nombres. El round-trip completo con `read_file` y `shell` con aprobación simulada se implementa en F0.4.

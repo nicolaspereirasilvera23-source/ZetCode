@@ -39,6 +39,7 @@ El smoke usa streaming por defecto. Flags útiles:
 
 - `-stream=false`: usa el camino no-streaming de F0.1.
 - `-include-usage`: envía `stream_options.include_usage=true` para comparar el comportamiento de OpenRouter.
+- `-tools`: incluye los esquemas de `read_file` y `shell`, envía `tool_choice: "auto"` y muestra las tool calls recibidas con su validación de argumentos.
 - `-model <id>`: pisa `OPENROUTER_MODEL` para probar otra variante Nemotron free.
 - `-prompt <texto>`: cambia el prompt del smoke.
 

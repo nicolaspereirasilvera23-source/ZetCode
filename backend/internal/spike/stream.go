@@ -33,6 +33,7 @@ type StreamDelta struct {
 	Reasoning        string            `json:"reasoning,omitempty"`
 	ReasoningContent string            `json:"reasoning_content,omitempty"`
 	ReasoningDetails []ReasoningDetail `json:"reasoning_details,omitempty"`
+	ToolCalls        []ToolCallDelta   `json:"tool_calls,omitempty"`
 }
 
 // StreamChoice is one choice inside a chat.completion.chunk event.
@@ -78,6 +79,8 @@ type StreamResult struct {
 	Usage                Usage
 	UsageSeen            bool
 	ReasoningDetailsSeen bool
+	ToolCalls            []ToolCall
+	ToolCallsSeen        bool
 	Chunks               int
 	Done                 bool
 }
@@ -114,6 +117,7 @@ func (c *Client) ChatStream(ctx context.Context, req ChatRequest, onChunk Stream
 	}
 
 	result := &StreamResult{}
+	toolCalls := &toolCallAccumulator{}
 	dataLines := make([]string, 0, 2)
 
 	processData := func(data string) error {
@@ -176,6 +180,10 @@ func (c *Client) ChatStream(ctx context.Context, req ChatRequest, onChunk Stream
 			if len(choice.Delta.ReasoningDetails) > 0 {
 				result.ReasoningDetailsSeen = true
 			}
+			if len(choice.Delta.ToolCalls) > 0 {
+				result.ToolCallsSeen = true
+				toolCalls.add(choice.Delta.ToolCalls)
+			}
 		}
 
 		if onChunk != nil {
@@ -218,5 +226,6 @@ func (c *Client) ChatStream(ctx context.Context, req ChatRequest, onChunk Stream
 	if result.Chunks == 0 {
 		return nil, errors.New("spike: stream ended without any data chunks")
 	}
+	result.ToolCalls = toolCalls.calls()
 	return result, nil
 }

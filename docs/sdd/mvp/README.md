@@ -13,7 +13,7 @@ Este SDD define el alcance, los requisitos, el diseño técnico y el plan de tra
 | [design.md](design.md) | Arquitectura hexagonal en Go, puertos y adaptadores, loop del agente, modelo de datos SQLite y previsión PostgreSQL/Supabase hosted, contratos, desktop Tauri y seguridad. |
 | [tasks.md](tasks.md) | Hitos H0–H5 con checklists y criterios de salida, preguntas empíricas de H0, riesgos y defaults a validar. |
 | [action-plan.md](action-plan.md) | Plan de ejecución por bloques B0–B5: fases numeradas, entregables y gates de salida. |
-| [h0-findings.md](h0-findings.md) | Registro incremental de evidencia del spike H0 (F0.1 y F0.2 implementadas; llamadas en vivo pendientes de API key). |
+| [h0-findings.md](h0-findings.md) | Registro incremental de evidencia del spike H0 (F0.1–F0.3 implementadas; llamadas en vivo pendientes de API key). |
 
 ## Decisiones clave
 

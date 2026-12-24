@@ -1,6 +1,6 @@
 // Command h0-spike is the entrypoint for the B0/H0 empirical spike against an
 // OpenRouter free Nemotron model. F0.1 provides the minimal client and config;
-// F0.2 adds streaming, reasoning and usage inspection.
+// F0.2 adds streaming, reasoning and usage inspection; F0.3 adds tool calling.
 package main
 
 import (
@@ -23,6 +23,7 @@ func run() error {
 	prompt := flag.String("prompt", "Reply with the single word: pong", "user prompt for the smoke request")
 	stream := flag.Bool("stream", true, "use streaming chat completions; set -stream=false for the non-streaming path")
 	includeUsage := flag.Bool("include-usage", false, "send stream_options.include_usage=true with streaming requests")
+	withTools := flag.Bool("tools", false, "include the read_file and shell tool definitions and print tool calls")
 	model := flag.String("model", "", "override OPENROUTER_MODEL for this run")
 	flag.Parse()
 
@@ -38,9 +39,13 @@ func run() error {
 		return err
 	}
 
-	fmt.Printf("spike config: model=%s base_url=%s api_key=%s timeout=%s stream=%t\n", cfg.Model, cfg.BaseURL, spike.RedactedValue, cfg.Timeout, *stream)
+	fmt.Printf("spike config: model=%s base_url=%s api_key=%s timeout=%s stream=%t tools=%t\n", cfg.Model, cfg.BaseURL, spike.RedactedValue, cfg.Timeout, *stream, *withTools)
 
 	req := spike.ChatRequest{Messages: []spike.Message{{Role: "user", Content: *prompt}}}
+	if *withTools {
+		req.Tools = spike.SpikeTools()
+		req.ToolChoice = "auto"
+	}
 	if !*stream {
 		resp, err := client.Chat(context.Background(), req)
 		if err != nil {
@@ -55,6 +60,7 @@ func run() error {
 		if choice.Message.Reasoning != "" {
 			fmt.Printf("reasoning (%d chars):\n%s\n", len(choice.Message.Reasoning), choice.Message.Reasoning)
 		}
+		printToolCalls(choice.Message.ToolCalls, len(choice.Message.ToolCalls) > 0)
 		printUsage(resp.Usage, true)
 		return nil
 	}
@@ -87,8 +93,25 @@ func run() error {
 	} else {
 		fmt.Printf("reasoning: empty (details_seen=%t)\n", res.ReasoningDetailsSeen)
 	}
+	printToolCalls(res.ToolCalls, res.ToolCallsSeen)
 	printUsage(res.Usage, res.UsageSeen)
 	return nil
+}
+
+func printToolCalls(calls []spike.ToolCall, seen bool) {
+	if len(calls) == 0 {
+		fmt.Printf("tool_calls: none (seen=%t)\n", seen)
+		return
+	}
+	fmt.Printf("tool_calls: %d\n", len(calls))
+	for i, call := range calls {
+		fmt.Printf("  [%d] id=%s type=%s name=%s arguments=%s\n", i, call.ID, call.Type, call.Function.Name, call.Function.Arguments)
+		if err := spike.ValidateToolCall(call); err != nil {
+			fmt.Printf("      validation_error: %v\n", err)
+		} else {
+			fmt.Println("      validation: ok")
+		}
+	}
 }
 
 func printUsage(usage spike.Usage, seen bool) {
