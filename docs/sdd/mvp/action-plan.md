@@ -81,7 +81,7 @@ Carriles de la oleada 2:
 ### Fases
 
 - **F1.1 — Contratos**: OpenAPI 3.1 + esquemas SSE en `packages/contracts`; generación de tipos TypeScript para `apps/web`; base de contract tests en Go.
-- **F1.2 — Persistencia SQLite**: esquema, inicialización/migraciones, WAL, `modernc.org/sqlite`, repositorios de proyectos, agentes, tareas, conversaciones, tool calls y uso; solo `key_ref`.
+- **F1.2 — Persistencia SQLite**: esquema, inicialización/migraciones, WAL, `modernc.org/sqlite`, repositorios de proyectos, agentes, tareas, conversaciones, tool calls y uso; solo `key_ref`; esquema y migraciones portables para el futuro adapter PostgreSQL gestionado por Supabase.
 - **F1.3 — Dominio y colas**: módulos `projects`, `agents`, `tasks`; cola FIFO por Zetito; una tarea activa; estados de tarea; concurrencia entre agentes; recuperación coherente al reiniciar.
 - **F1.4 — Runtime del agente y tools**: puerto `ModelProvider` + adapter OpenAI-compatible; loop en streaming; `ToolExecutor`; `ApprovalGate`; tools `read_file`, `write_file`/`edit_file`, `list_files`/`glob`, `grep`, `shell`; aprobaciones y rechazo tratado como error de tool; cancelación; límites de pasos/tokens; mapeo de errores; eventos de dominio.
 - **F1.5 — Transporte local, seguridad y pruebas**: REST + SSE en `127.0.0.1`, token de sesión por lanzamiento, `/health`, `EventBus` en proceso; `SecretStore` como puerto (fake en tests; el keychain del SO se integra en B4); tests de dominio, contract tests y pruebas de fuga de secretos.
@@ -176,4 +176,4 @@ Un tablero local por proyecto, estilo Concord pero acotado a Zetitos: presencia 
 
 ### Otros ítems post-MVP
 
-Hosted/auth/billing, adapters PostgreSQL/Redis, MCP, subagentes, gamification, proveedores nativos no OpenAI y el resto de los ítems fuera de alcance siguen fuera del MVP hasta ser validados. Ver [proposal.md](proposal.md) y [spec.md](spec.md).
+Hosted/auth/billing, adapter PostgreSQL gestionado por Supabase, adapter Redis, deploy web del frontend (AWS Amplify descartado), MCP, subagentes, gamification, proveedores nativos no OpenAI y el resto de los ítems fuera de alcance siguen fuera del MVP hasta ser validados. Ver [proposal.md](proposal.md) y [spec.md](spec.md).

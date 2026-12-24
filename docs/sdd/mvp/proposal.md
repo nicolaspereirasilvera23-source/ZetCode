@@ -33,8 +33,9 @@ ZetCode propone una oficina isométrica habitada por Zetitos como interfaz princ
 | App | Desktop con Tauri v2; UI Astro + React; backend Go como sidecar. |
 | Runtime de agente | Loop propio en Go (prompt → streaming → tool calls → resultados → repetir). No envuelve CLIs de agentes. |
 | Proveedores | Model-agnostic con API keys propias (BYOK). Primer adapter: API OpenAI-compatible; preset inicial OpenRouter + Nemotron free. |
-| Persistencia desktop | SQLite (driver CGO-free) detrás de puertos hexagonales. PostgreSQL queda como adapter para modo hosted/escala. |
+| Persistencia desktop | SQLite (driver CGO-free) detrás de puertos hexagonales. PostgreSQL gestionado por Supabase queda como adapter para modo hosted/escala. |
 | Tiempo real | Bus de eventos en proceso detrás de un puerto; adapter Redis para hosted. Transporte local: REST + SSE. |
+| Modo hosted (fuera del MVP) | Persistencia PostgreSQL sobre Supabase detrás de los mismos puertos; sin deploy web ni cloud en el MVP (AWS Amplify descartado). |
 | Tools MVP | Core de coding en el workspace: leer, escribir/editar, listar/glob, grep y shell, con aprobaciones. |
 | Modelo de dominio | Agentes persistentes con cola FIFO por agente; una tarea activa por agente; varios agentes en paralelo. |
 | Oficina visual | Escena isométrica Three.js con arte estilizado simple: 5 espacios, Zetitos diferenciados por color/símbolo, desplazamiento y estados. |
@@ -69,7 +70,8 @@ Requiere una API key gratuita de OpenRouter. La disponibilidad y los límites de
 ### Fuera del MVP (explícito)
 
 - Hosted/SaaS, auth, multi-usuario, billing y planes.
-- Postgres/Redis en runtime desktop (quedan puertos y adapters diseñados para hosted).
+- PostgreSQL vía Supabase, Redis y modo hosted en el runtime desktop (quedan puertos y adapters diseñados para hosted).
+- Deploy cloud del frontend (AWS Amplify descartado) y servicios Supabase Auth/Storage/Realtime en el MVP.
 - MCP, subagentes, concurrencia intra-agente, múltiples tareas simultáneas por agente.
 - Coordinación nativa entre Zetitos (tablero compartido, claims de alcance, notas y mensajes): diseñada como bloque post-MVP B6 en [../post-mvp/coordination.md](../post-mvp/coordination.md); en el MVP la visibilidad entre agentes se limita a la oficina y a sus propias tareas.
 - Adapters nativos de proveedores no OpenAI-compatibles (Anthropic directo, etc.).

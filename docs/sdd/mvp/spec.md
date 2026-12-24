@@ -119,6 +119,8 @@ Este documento define los requisitos funcionales y no funcionales del MVP local-
 | RF-PERS-04 | Las tareas pendientes conservan su orden y las tareas interrumpidas quedan en un estado consistente, sin duplicarse. |
 | RF-PERS-05 | Las API keys nunca se escriben en SQLite. |
 
+**Modo hosted (fuera del MVP):** la persistencia PostgreSQL prevista para un modo hosted usa Supabase como proveedor de PostgreSQL gestionado, detrás de los mismos puertos de repositorio. El MVP local-first no se conecta a Supabase y no incluye Supabase Auth/Storage/Realtime ni deploy web del frontend (AWS Amplify descartado).
+
 ## Flujos principales
 
 1. **Onboarding**: abrir la app → agregar la API key de OpenRouter → aplicar el preset Nemotron free → ejecutar el test de conexión y de tool calling.

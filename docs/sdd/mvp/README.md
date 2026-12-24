@@ -10,7 +10,7 @@ Este SDD define el alcance, los requisitos, el diseño técnico y el plan de tra
 | --- | --- |
 | [proposal.md](proposal.md) | Objetivo, contexto, problema/oportunidad, decisiones, validación de Nemotron free y alcance del MVP. |
 | [spec.md](spec.md) | Requisitos funcionales con IDs `RF-*`, flujos principales, modelo visual, tools y aprobaciones, criterios de aceptación y requisitos no funcionales. |
-| [design.md](design.md) | Arquitectura hexagonal en Go, puertos y adaptadores, loop del agente, modelo de datos SQLite, contratos, desktop Tauri y seguridad. |
+| [design.md](design.md) | Arquitectura hexagonal en Go, puertos y adaptadores, loop del agente, modelo de datos SQLite y previsión PostgreSQL/Supabase hosted, contratos, desktop Tauri y seguridad. |
 | [tasks.md](tasks.md) | Hitos H0–H5 con checklists y criterios de salida, preguntas empíricas de H0, riesgos y defaults a validar. |
 | [action-plan.md](action-plan.md) | Plan de ejecución por bloques B0–B5: fases numeradas, entregables y gates de salida. |
 | [h0-findings.md](h0-findings.md) | Registro incremental de evidencia del spike H0 (en ejecución; F0.1 completada). |
@@ -23,8 +23,9 @@ Este SDD define el alcance, los requisitos, el diseño técnico y el plan de tra
 | App | Desktop con Tauri v2; UI Astro + React; backend Go como sidecar. |
 | Runtime de agente | Loop propio en Go (prompt → streaming → tool calls → resultados → repetir). No envuelve CLIs de agentes. |
 | Proveedores | Model-agnostic con API keys propias (BYOK). Primer adapter: API OpenAI-compatible; preset inicial OpenRouter + Nemotron free. |
-| Persistencia desktop | SQLite (driver CGO-free) detrás de puertos hexagonales. PostgreSQL queda como adapter para modo hosted/escala. |
+| Persistencia desktop | SQLite (driver CGO-free) detrás de puertos hexagonales. PostgreSQL gestionado por Supabase queda como adapter para modo hosted/escala. |
 | Tiempo real | Bus de eventos en proceso detrás de un puerto; adapter Redis para hosted. Transporte local: REST + SSE. |
+| Modo hosted (fuera del MVP) | Persistencia PostgreSQL sobre Supabase detrás de los mismos puertos; sin deploy web ni cloud en el MVP (AWS Amplify descartado). |
 | Modelo de dominio | Zetitos persistentes con cola FIFO por agente; una tarea activa por agente; varios agentes en paralelo. |
 | Oficina visual | Escena isométrica Three.js funcional: 5 espacios, Zetitos diferenciados por color/símbolo, desplazamiento y estados. |
 

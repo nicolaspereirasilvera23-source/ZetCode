@@ -21,10 +21,10 @@ Three.js representa visualmente los estados, pero no administra la lógica del n
 | Go | Runtime de agentes, orquestación, coordinación de tareas, persistencia y emisión de eventos. |
 | SQLite (desktop) | Persistencia local del MVP, detrás de puertos hexagonales. |
 | Bus de eventos en proceso (desktop) | Distribución de eventos en tiempo real hacia la UI por REST + SSE. |
-| PostgreSQL (futuro hosted) | Persistencia para un modo hosted/escala, como adaptador detrás de los mismos puertos. |
+| PostgreSQL gestionado por Supabase (futuro hosted) | Persistencia para un modo hosted/escala, como adaptador detrás de los mismos puertos. |
 | Redis (futuro hosted) | Bus de eventos/colas para un modo hosted/escala, como adaptador detrás de los mismos puertos. |
 
-En el MVP la aplicación corre local-first: no requiere cuentas ni cloud. PostgreSQL y Redis no forman parte del runtime de escritorio; quedan como puertos y adaptadores previstos para un futuro modo hosted.
+En el MVP la aplicación corre local-first: no requiere cuentas ni cloud. PostgreSQL (vía Supabase) y Redis no forman parte del runtime de escritorio; quedan como puertos y adaptadores previstos para un futuro modo hosted. El deploy web del frontend queda fuera del MVP (AWS Amplify descartado).
 
 ### Desktop
 
@@ -40,7 +40,7 @@ El MVP ejecuta su propio loop de agente en Go (prompt → streaming → tool cal
 
 El núcleo de ZetCode no necesita conocer los detalles internos de cada proveedor. Trabaja con una interfaz común para solicitar streaming, tool calls y uso de tokens. Esto permite incorporar nuevos proveedores sin reescribir la lógica central ni la oficina: se agrega el adaptador correspondiente y su representación visual.
 
-El runtime de escritorio usa SQLite y un bus de eventos en proceso detrás de puertos (`ProjectRepository`, `AgentRepository`, `TaskRepository`, `ConversationRepository`, `EventBus`, `SecretStore`). PostgreSQL y Redis quedan reservados como adaptadores para un futuro modo hosted, sin modificar el dominio.
+El runtime de escritorio usa SQLite y un bus de eventos en proceso detrás de puertos (`ProjectRepository`, `AgentRepository`, `TaskRepository`, `ConversationRepository`, `EventBus`, `SecretStore`). PostgreSQL gestionado por Supabase y Redis quedan reservados como adaptadores para un futuro modo hosted, sin modificar el dominio.
 
 Los microservicios quedan para más adelante. La prioridad es validar el MVP con un monolito modular bien separado. Si el producto llega a producción y algún módulo necesita escalar o desplegarse de forma independiente, se podrá extraer entonces —por ejemplo, facturación u orquestación— en lugar de sumar complejidad antes de necesitarla.
 

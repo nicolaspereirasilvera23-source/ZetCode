@@ -109,7 +109,7 @@ Este modelo de negocio es visión futura y queda fuera del alcance del MVP local
 
 **Etapa:** validación y definición del MVP.
 
-**Dirección actual del MVP (2026-12-23):** aplicación de escritorio local-first con modelo BYOK (el usuario aporta su propia API key), sin cuentas, cloud ni billing en el MVP. La oficina visual, los Zetitos persistentes, la cola de tareas y las aprobaciones forman parte de este MVP; el detalle está en el [SDD inicial del MVP](sdd/mvp/README.md).
+**Dirección actual del MVP (2026-12-23):** aplicación de escritorio local-first con modelo BYOK (el usuario aporta su propia API key), sin cuentas, cloud ni billing en el MVP. La oficina visual, los Zetitos persistentes, la cola de tareas y las aprobaciones forman parte de este MVP; el detalle está en el [SDD inicial del MVP](sdd/mvp/README.md). El modo hosted futuro prevé PostgreSQL gestionado por Supabase; no forma parte del MVP local-first y AWS Amplify queda descartado.
 
 La propuesta conceptual y la dirección visual de la oficina están definidas. La implementación técnica, las integraciones con proveedores y el alcance final de las funcionalidades están sujetos a validación por el prototipo H0.
 

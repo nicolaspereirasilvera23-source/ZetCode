@@ -6,7 +6,7 @@ Ver también: [propuesta](proposal.md) · [especificación](spec.md) · [tareas]
 
 El backend es un **monolito modular con arquitectura hexagonal** escrito en Go. Los módulos de dominio viven bajo `backend/internal/` y se comunican a través de puertos; los adaptadores concretos (SQLite, proveedor OpenAI-compatible, filesystem/shell, bus en proceso, keychain) se conectan desde fuera.
 
-En el MVP la aplicación corre 100 % en local: Tauri v2 embebe la UI y lanza el backend Go como sidecar. PostgreSQL, Redis y el modo hosted quedan fuera del MVP; los puertos se diseñan para admitirlos más adelante sin reescribir el dominio.
+En el MVP la aplicación corre 100 % en local: Tauri v2 embebe la UI y lanza el backend Go como sidecar. PostgreSQL (previsto vía Supabase), Redis y el modo hosted quedan fuera del MVP; los puertos se diseñan para admitirlos más adelante sin reescribir el dominio.
 
 ### Módulos
 
@@ -27,7 +27,7 @@ En el MVP la aplicación corre 100 % en local: Tauri v2 embebe la UI y lanza el 
 | `ModelProvider` | Chat con streaming, tool calls y uso (tokens). | API OpenAI-compatible (OpenRouter). | Otros proveedores si se justifican. |
 | `ToolExecutor` | Operaciones de filesystem/shell con validación de rutas. | FS local + shell del sistema. | — |
 | `ApprovalGate` | Solicita aprobación y espera decisión. | Aprobación en UI local vía REST/SSE. | — |
-| Repositories (`ProjectRepository`, `AgentRepository`, `TaskRepository`, `ConversationRepository`) | Persistencia de proyectos, agentes, tareas y conversaciones. | SQLite. | PostgreSQL. |
+| Repositories (`ProjectRepository`, `AgentRepository`, `TaskRepository`, `ConversationRepository`) | Persistencia de proyectos, agentes, tareas y conversaciones. | SQLite. | PostgreSQL gestionado por Supabase. |
 | `EventBus` | Publicación/suscripción de eventos de dominio. | En proceso. | Redis. |
 | `SecretStore` | Almacenamiento de API keys. | Keychain del SO (`keyring`). | — |
 
@@ -90,6 +90,14 @@ Notas:
 - SQLite en modo WAL.
 - Driver `modernc.org/sqlite` (CGO-free), lo que simplifica el sidecar multiplataforma.
 - Solo se persiste `key_ref`; las API keys viven en el keychain del sistema operativo.
+
+## Modo hosted futuro (Supabase)
+
+- El MVP local-first no se conecta a Supabase ni a ningún servicio cloud.
+- Para el modo hosted futuro, la persistencia PostgreSQL se prevé sobre **Supabase** detrás de los mismos puertos de repositorio; el esquema y las migraciones se mantienen portables desde SQLite.
+- Supabase Auth, Storage y Realtime no se incorporan al MVP y se evaluarán solo si el modo hosted los requiere.
+- El deploy web del frontend queda fuera del MVP; AWS Amplify está descartado.
+- La gestión de secretos BYOK en modo hosted (`key_ref` y API keys) queda a definir antes de habilitar ese modo.
 
 ## Contratos (`packages/contracts`)
 

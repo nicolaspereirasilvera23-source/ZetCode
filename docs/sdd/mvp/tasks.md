@@ -119,4 +119,5 @@ Estos defaults se validan y ajustan con el prototipo y a lo largo de la implemen
 | Secretos | Keychain del SO vía `keyring` de Go; sin fallback a archivo plano. |
 | Contratos | OpenAPI 3.1 + esquemas SSE en `packages/contracts`; tipos TS generados. |
 | SQLite driver | `modernc.org/sqlite` (CGO-free). |
+| Base de datos hosted (futura) | PostgreSQL gestionado por Supabase, detrás de los mismos puertos; fuera del MVP. |
 | Empaquetado | Windows primero, diseño portable. |
